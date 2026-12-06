@@ -2,6 +2,7 @@
 
 > ステータス: ドラフト v2（要件ほぼ確定、MVP 設計の前段）
 > 実装: Claude Agent SDK（TypeScript）で、team とは別のプロダクトとして作る。
+> 仕様書: [twin-spec.md](twin-spec.md)
 > 土台: OpenAI の [Symphony SPEC](https://github.com/openai/symphony/blob/main/SPEC.md)（Apache-2.0）に準拠し、分身向けに拡張する（11 章）。
 
 ## 1. 目的
@@ -121,6 +122,8 @@ Issue を記録場所にすると、ローカルにログを持たなくてよ�
   - worktree の作成・削除は **[hop](https://github.com/n-seiji/hop)** を使う（`command hop <branch> --create` が返すパスで作業する。root clone では作業しない）
   - ブランチ名はチケットごとに一意にする（例: `twin/<repo>-<issue番号>`）
 - R-25 **扱ってよいリポジトリは設定ファイルに書く**: 追加・削除は本人が分身（AI）に頼んで書き換えてもらう
+- R-26 **ツールの導入は mise で行う**: Node、gh、ghq、hop など、必要なツールは mise で揃える
+- R-27 **将来は Mac アプリにする**: そのために、分身の本体（コア）は画面を持たず、ローカル API で操作できるようにする。画面（今は Web）はその API を使うだけにして、後から Mac アプリに差し替えられるようにする
 - R-18 **クラウドでも動く（できれば）**: 記録は Issue にあるので、別の環境からでも状態を引き継げる。クラウドで動かすときは SDK 用の API キーを環境に登録する。必要になったら Managed Agents との併用も検討する
 
 ## 8. 実装方針
