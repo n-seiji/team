@@ -1,7 +1,7 @@
 # twin（分身）仕様書
 
 > ステータス: ドラフト v0.1
-> 要件: [twin-requirements.md](twin-requirements.md)　判断基準の初期値: [twin-profile.draft.md](twin-profile.draft.md)
+> 要件: [twin-requirements.md](twin-requirements.md)　技術選定: [twin-tech-selection.md](twin-tech-selection.md)（最初から Mac アプリとして作る案。確定したら本書の 3、14、15、19 章を更新する）　判断基準の初期値: [twin-profile.draft.md](twin-profile.draft.md)
 > 土台: [Symphony Service Specification](https://github.com/openai/symphony/blob/main/SPEC.md)（Apache-2.0）。本書は Symphony の構成と用語を引き継ぎ、分身向けの差分と拡張を定める。本書に書いていない実行基盤の細部（リトライの計算、照合の手順など）は Symphony SPEC に従う。
 
 ## 0. 規範語と用語
@@ -581,8 +581,9 @@ typecheck = "tsc --noEmit"
 
 ## 21. 未決事項
 
-- 分身自身のリポジトリの名前と場所（候補: `n-seiji/twin`）
-- Entire の導入範囲と、記録の送り先の非公開リポジトリ
-- Mac アプリの殻の技術（Tauri / Electron / SwiftUI）
+- 分身自身のリポジトリ → `n-seiji/twin`（公開）に決定。profile と feedback は TWIN_HOME に置き、リポジトリには入れない
+- Entire → 当面は分身の作業の記録だけに使う。対象リポジトリが公開なら記録の送り先を非公開にする
+- 自前のサーバーは用意しない。すべてローカルで完結する
+- Mac アプリの殻の技術 → 技術選定で Electron を提案中
 - 月の予算の初期値
 - 評価指標（エスカレーションの数、👎 の数など）
