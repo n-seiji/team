@@ -1,5 +1,7 @@
 # twin（分身）仕様書
 
+> **移動しました**: 最新版は [n-seiji/twin](https://github.com/n-seiji/twin) の `docs/` にあります。このファイルはヒアリング時点の記録です。
+
 > ステータス: ドラフト v0.1
 > 要件: [twin-requirements.md](twin-requirements.md)　技術選定: [twin-tech-selection.md](twin-tech-selection.md)（最初から Mac アプリとして作る案。確定したら本書の 3、14、15、19 章を更新する）　判断基準の初期値: [twin-profile.draft.md](twin-profile.draft.md)
 > 土台: [Symphony Service Specification](https://github.com/openai/symphony/blob/main/SPEC.md)（Apache-2.0）。本書は Symphony の構成と用語を引き継ぎ、分身向けの差分と拡張を定める。本書に書いていない実行基盤の細部（リトライの計算、照合の手順など）は Symphony SPEC に従う。

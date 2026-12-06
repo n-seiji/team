@@ -1,5 +1,7 @@
 # 分身（twin）要件定義
 
+> **移動しました**: 最新版は [n-seiji/twin](https://github.com/n-seiji/twin) の `docs/` にあります。このファイルはヒアリング時点の記録です。
+
 > ステータス: ドラフト v2（要件ほぼ確定、MVP 設計の前段）
 > 実装: Claude Agent SDK（TypeScript）で、team とは別のプロダクトとして作る。
 > 仕様書: [twin-spec.md](twin-spec.md)
