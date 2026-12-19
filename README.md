@@ -30,42 +30,11 @@ Key properties:
 
 ### Phases (SOP)
 
-| Phase | Who speaks | What happens |
-|---|---|---|
-| discovery | PM, users | The PM interviews users and digs into concrete episodes. No solutions yet |
-| planning | PM, engineers | The PM writes tasks with acceptance criteria and assigns owners; engineers debate feasibility, risks and tech choices |
-| build | engineers (**in parallel**) | Each engineer implements their tasks in `workspace/<session>/` and reports `[TASK_DONE]` |
-| review | engineers, PM | Cross-review and fixes; each engineer posts a `[DEMO]` with output they really produced and the team declares one verification command with `[VERIFY]`; the PM checks the acceptance criteria |
-| acceptance | users, PM | First the engine itself runs the `[VERIFY]` command and keeps its real output and files (screenshots etc.) as a **trial run**. Users start from that trial run and the demos, read the result and give `[VERDICT accept/reject]`; the PM sums up |
-| wrapup | engineers, PM | Only when the session is about to finish with open tasks, or with decisions made in review / acceptance that nobody has applied yet. Engineers apply them; tasks added in acceptance are handed over, not built, and the PM lists what is left for the real human |
-
-If any user rejects, or the PM turns users' conditions into new tasks in acceptance, and the iteration limit (`maxIterations`) has not been reached, the team goes back to planning so users see the result. Each phase ends after its maximum number of rounds, or earlier when the PM sends `[ADVANCE]`. When the session finishes, the last log line names any task that is still open, waiting on a person, or built but needing a person's check. A finished session can be given another iteration with `team continue` (see [Usage](#usage)).
+The phases run discovery → planning → build (engineers in parallel) → review → acceptance (→ wrapup), and a reject sends the team back to planning. The details are in `DEFAULT_PHASES` in `src/sop.ts`, the tags in `src/protocol.ts`, and the loop back to planning (`maxIterations`), the wrap-up and the finish in `src/world.ts`.
 
 ### Conversation protocol
 
-Agents reply with plain-text tags, an extension of TinyTroupe's THINK / TALK / DONE actions (`src/protocol.ts`):
-
-```
-[THINK] a short private memo, visible only to its author
-[SAY to=user-yamada] the addressed member speaks next (to=all addresses everyone)
-[NOTE] long-term memory, shown to its author on every later turn
-[TASK owner=eng-backend] title
-acceptance criteria (on the following lines)
-[TASK owner=eng-backend replaces=T1] a task that supersedes T1 (T1 is closed)
-[TASK_DONE T1] what was implemented, in which files, and how it was verified (the command and its result, or "not run")
-[TASK_BLOCKED T1] only a real person can finish this (a real device, an account, publishing): what they must do
-[CHECK T1] something only a real person can check on a built task (try it on a real phone); the task stays done
-[TASK_DROP T1] close a task the team will not do (PM only), with the reason; it cannot be reopened
-[ASK_HUMAN] a question only the real human can answer, plus the default the team goes ahead with
-[DEMO T1] what a user does and sees, with real output (pasted, or a generated file / screenshot path)
-[VERIFY] one shell command that tries the product like a user, prints what it saw and saves screenshots to $TEAM_ARTIFACTS
-[DECISION] a decision the team follows from now on
-[VERDICT accept] / [VERDICT reject] reasons, what they are based on, what could not be checked
-[ADVANCE] end the current phase (PM only)
-[DONE]
-```
-
-Each role has its own set of allowed actions (for example, users cannot create tasks). Actions outside that set are ignored and noted in the log.
+Agents reply with plain-text tags, an extension of TinyTroupe's THINK / TALK / DONE actions. The tags are defined in `src/protocol.ts`, and the actions each role may use in `src/sop.ts`.
 
 ## Usage
 
@@ -173,32 +142,9 @@ A `claude-cli` turn that runs longer than `TEAM_TURN_TIMEOUT` seconds (default 1
 ```bash
 npm install -g pnpm@12.15.0   # once, if pnpm is not installed (the version pinned in package.json; corepack cannot start pnpm 12)
 pnpm install         # devDependencies for type checking only
-pnpm test            # node --test, no dependencies
-pnpm typecheck       # tsc --noEmit
-pnpm build:bin       # (optional) single executable via Bun
 ```
 
-`pnpm-workspace.yaml` sets `minimumReleaseAge` to 7 days, so pnpm refuses package versions published less than a week ago (the pinned pnpm version follows the same rule).
-
-```
-src/
-  main.ts       entry point
-  cli.ts        commands
-  world.ts      the world: scheduling and applying actions (TinyWorld equivalent)
-  sop.ts        phase definitions, role responsibilities and permissions
-  protocol.ts   reply tag parser
-  prompt.ts     per-turn prompt (persona, shared state, memory)
-  store.ts      persistence under .team/
-  overlap.ts    clashes between sessions working on the same repository
-  render.ts     log and transcript.md formatting
-  html.ts       transcript.html (the browser view)
-  verify.ts     trial runs of the team's [VERIFY] command before acceptance
-  usage.ts      token counts from backends and the totals behind team stats
-  backends/     anthropic / claude-cli / mock
-personas/       member definitions
-scripts/        prompt-snapshot.ts: dumps every prompt so `diff -r before after` proves a prompt.ts change altered no byte
-.claude/        subagents (agents/) and the team-dev skill (skills/)
-```
+Test, typecheck and build commands are the `scripts` in `package.json`.
 
 ## Limitations
 

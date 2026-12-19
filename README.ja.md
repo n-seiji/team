@@ -30,40 +30,11 @@
 
 ### フェーズ (SOP)
 
-| フェーズ | 話す人 | 内容 |
-|---|---|---|
-| discovery | PM, ユーザー | PM がユーザーにインタビュー。具体的なエピソードを掘る。解決策の話はしない |
-| planning | PM, エンジニア | PM が受け入れ基準つきタスクを作って担当を決める。エンジニアは実現性・リスク・技術選定を議論 |
-| build | エンジニア（**並列**） | 自分のタスクを `workspace/<セッション名>/` に実装し `[TASK_DONE]` |
-| review | エンジニア, PM | 相互レビューと修正。PM が受け入れ基準を確認 |
-| acceptance | ユーザー, PM | 最初にエンジン自身がチームの `[VERIFY]` コマンドを実行し、本物の出力とファイル (スクリーンショットなど) を**試用ログ**として残す。ユーザーは試用ログとデモから成果物を読んで `[VERDICT accept/reject]`。PM がまとめる |
-
-reject が1件でもあり、イテレーション上限 (`maxIterations`) に達していなければ planning に戻ります。各フェーズは最大ラウンド数で終わるほか、PM が `[ADVANCE]` で早めに切り上げられます。終了したセッションは `team continue` でもう1イテレーション続けられます（[使い方](#使い方)）。
+フェーズは discovery → planning → build（エンジニアは並列）→ review → acceptance（→ wrapup）の順で、reject があると planning に戻ります。詳細は `src/sop.ts` の `DEFAULT_PHASES`、タグは `src/protocol.ts`、planning へ戻る条件 (`maxIterations`)・wrap-up・終了の流れは `src/world.ts` にあります。
 
 ### 会話のルール
 
-エージェントは TinyTroupe の THINK / TALK / DONE を拡張したテキストタグで返答します（`src/protocol.ts`）。
-
-```
-[THINK] 本人にしか見えない思考
-[SAY to=user-yamada] 指名された人が次に話す（to=all なら全員宛て）
-[NOTE] 長期メモ（以降のターンで毎回本人に提示される）
-[TASK owner=eng-backend] タイトル
-受け入れ基準（次の行から）
-[TASK owner=eng-backend replaces=T1] T1 を置き換えるタスク（T1 は閉じる）
-[TASK_DONE T1] 何をどのファイルに実装し、どう確認したか（実行したコマンドと結果、または「未実行」）
-[TASK_BLOCKED T1] 実機・アカウント・公開など、人にしかできない作業。人が何をすればよいか
-[CHECK T1] 作り終えたタスクのうち、人にしか確かめられないこと（実機で試す、など）。タスクは done のまま
-[TASK_DROP T1] やらないことにしたタスクを閉じる（PM のみ）。理由を添える。閉じたタスクは再開できない
-[ASK_HUMAN] 本物の人にしか答えられない質問と、それまでチームが進める既定の案
-[VERIFY] ユーザーと同じ手順でプロダクトを試し、見たものを出力し、スクリーンショットを $TEAM_ARTIFACTS に保存する 1 行のコマンド
-[DECISION] チームの決定事項
-[VERDICT accept] / [VERDICT reject] 理由・何を見て判断したか・確かめられなかったこと
-[ADVANCE] フェーズを終える（PM のみ）
-[DONE]
-```
-
-ロールごとに使えるアクションが決まっていて（ユーザーはタスクを作れない等）、範囲外のアクションは無視されログに残ります。
+エージェントは TinyTroupe の THINK / TALK / DONE を拡張したテキストタグで返答します。タグは `src/protocol.ts`、ロールごとに使えるアクションは `src/sop.ts` で定義しています。
 
 ## 使い方
 
@@ -155,31 +126,9 @@ node src/main.ts record --as pm --file reply.txt [--tokens N] [--duration-ms N] 
 ```bash
 npm install -g pnpm@12.15.0   # pnpm が未インストールなら最初に1回（package.json で固定した版。corepack では pnpm 12 が起動しない）
 pnpm install         # 型チェック用の devDependencies のみ
-pnpm test            # node --test（依存なし）
-pnpm typecheck       # tsc --noEmit
-pnpm build:bin       # (任意) Bun で単一実行ファイルを作る
 ```
 
-`pnpm-workspace.yaml` で `minimumReleaseAge` を7日にしているので、公開から1週間未満のパッケージは入りません（固定している pnpm のバージョンも同じルールで選んでいます）。
-
-```
-src/
-  main.ts       エントリポイント
-  cli.ts        コマンド
-  world.ts      ワールド: スケジューリング・アクションの適用 (TinyWorld 相当)
-  sop.ts        フェーズ定義・ロールの責務・権限
-  protocol.ts   返答タグのパーサ
-  prompt.ts     ターンごとのプロンプト生成（ペルソナ・共有状態・記憶）
-  store.ts      .team/ への保存
-  render.ts     ログ・transcript.md の整形
-  html.ts       transcript.html（ブラウザで読む用）
-  verify.ts     受け入れ前に [VERIFY] コマンドを実行する試用
-  usage.ts      バックエンドのトークン数と、team stats の集計
-  backends/     anthropic / claude-cli / mock
-personas/       メンバー定義
-scripts/        prompt-snapshot.ts: 全プロンプトを書き出す。`diff -r` の前後比較で prompt.ts の変更が 1 バイトも変えていないことを確かめる
-.claude/        サブエージェント (agents/) と team-dev スキル (skills/)
-```
+テスト・型チェック・ビルドのコマンドは `package.json` の `scripts` を参照。
 
 ## 制約と注意
 
